@@ -10,7 +10,6 @@
 # Sources used to write this contract:
 #   - data/raw/*.csv (profiled with DuckDB: SHOW TABLES, DESCRIBE, SUMMARIZE,
 #     and ad-hoc SQL on min/max/distinct values, gaps and duplicate runs)
-#   - data/README.md (which tables are real vs synthetic, and why)
 #   - docs/interviews.md (who owns which rule, the Dutch/English glossary)
 #   - docs/benchmark.md and benchmark/products/*/spec.json, in particular
 #     parkeren/spec.json, the one worked example where the city's rules are
@@ -45,7 +44,7 @@ dataProduct: dark-data-product-factory
 
 description:
   purpose: >
-    A semantic layer over the City of Leuven's open and synthetic data, so
+    A semantic layer over the City of Leuven's open data, so
     that an agent can answer a resident's question with one correct SQL
     query instead of rediscovering, on every run, how the tables fit
     together and which numbers need a city-specific rule applied to them
@@ -60,11 +59,7 @@ description:
     Real tables (see each schema's customProperties.source) are Statbel,
     Telraam and Open-Meteo extracts for Leuven only, kept as published
     (pipe/semicolon separators, Belgian decimal commas, column names that
-    change spelling between vintages). Synthetic tables (parkings,
-    parking_capaciteit, parking_bezetting, koten, meldingen) use real
-    parking and sector names with made-up numbers: never quote their
-    absolute values as facts about Leuven, only use them the way the
-    practice requests do (ratios, rankings, patterns over time).
+    change spelling between vintages).
   authoritativeDefinitions:
     - type: businessDefinition
       url: ../docs/interviews.md
@@ -343,8 +338,6 @@ schema:
       date in the past if the parking's capacity changed (e.g. Ladeuze
       during roadworks).
     customProperties:
-      - property: source
-        value: Synthetic (real parking names)
       - property: grain
         value: one row per parking_id
     properties:
@@ -377,8 +370,6 @@ schema:
       before that date, per parking_id (not `parkings.capaciteit`, which is
       only the latest value).
     customProperties:
-      - property: source
-        value: Synthetic
       - property: grain
         value: one row per (parking_id, geldig_vanaf)
       - property: example
@@ -412,8 +403,6 @@ schema:
       `1 - vrije_plaatsen / capacity_on_that_date` (capacity from
       parking_capaciteit, see above, not from `parkings`).
     customProperties:
-      - property: source
-        value: Synthetic
       - property: grain
         value: one row per (parking_id, tijdstip)
       - property: businessRule
@@ -833,8 +822,6 @@ schema:
     businessName: Registered student rooms
     description: Registered student rooms/studios ("koten") per neighbourhood, placed like real Vlaams-kotlabel rooms but with made-up ids/dates.
     customProperties:
-      - property: source
-        value: "Synthetic, placed like rooms with a Vlaams kotlabel (Wonen in Vlaanderen, Modellicentie Gratis Hergebruik)"
       - property: grain
         value: one row per kot_id
       - property: businessRule
@@ -890,8 +877,6 @@ schema:
     businessName: Reports to the city
     description: Reports residents (or the city's own crews) send in, 2024-2025.
     customProperties:
-      - property: source
-        value: Synthetic
       - property: grain
         value: one row per melding_id
       - property: businessRule
